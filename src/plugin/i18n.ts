@@ -140,6 +140,9 @@ export interface UiStrings {
 	bothEditedWarning(count: number, folder: string): string;
 	/** New notebooks of one name ticked in more than one source chosen: what is done, and what to do (§11.5 item 84). One line. */
 	tickedTwice: string;
+	besideForeign: string;
+	/** besideForeign, for one notebook. */
+	besideForeignOne: string;
 	noUpdates: string;
 	noUpdatesReconvert: string;
 	startUpdate: string;
@@ -332,7 +335,7 @@ const en: UiStrings = {
 	checking: 'Looking at the target folder...',
 	nothingChosen: 'Nothing ticked.',
 	nothingToImport: 'Nothing to import: every section is imported already or cannot be read.',
-	allTaken: 'The target folder already has folders with these names that were not imported by OneNote Ferry. Choose another target folder.',
+	allTaken: 'The target folder already has same-name folders not imported by the plugin. Choose another target folder.',
 	noSectionsAnywhere: 'The notebooks chosen have no sections.',
 	folderUnreadable: error => `The target folder cannot be read: ${error}`,
 	reportMissing: 'The report is not there any more: it may have been moved or deleted.',
@@ -385,6 +388,8 @@ const en: UiStrings = {
 	},
 	bothEditedWarning: (count, folder) => `${plural(count, 'page', 'pages')} also edited in Obsidian: your ${count === 1 ? 'version goes' : 'versions go'} to "${folder}" too.`,
 	tickedTwice: 'Same-name notebooks are each imported, one as "(2)". If the same, tick one.',
+	besideForeign: 'The target folder has same-name folders not imported by the plugin: these notebooks are imported with "(2)", and those folders stay as they are.',
+	besideForeignOne: 'The target folder has a same-name folder not imported by the plugin: this notebook is imported with "(2)", and that folder stays as it is.',
 	noUpdates: 'No updates found.',
 	noUpdatesReconvert: 'No updates found. Click a section to convert it again with the settings chosen now.',
 	startUpdate: 'Start update',
@@ -558,7 +563,7 @@ const zh: UiStrings = {
 	checking: '正在查看目标文件夹...',
 	nothingChosen: '还没有勾选任何分区。',
 	nothingToImport: '没有可导入的分区：都已导入，或无法读取。',
-	allTaken: '目标文件夹中已有同名文件夹，且不是由 OneNote Ferry 导入的。请选择其他目标文件夹。',
+	allTaken: '目标文件夹中已有非插件导入的同名文件夹，请选择其他目标文件夹。',
 	noSectionsAnywhere: '选中的笔记本里没有分区。',
 	folderUnreadable: error => `无法读取目标文件夹：${error}`,
 	reportMissing: '找不到报告文件，可能已被移动或删除。',
@@ -611,6 +616,8 @@ const zh: UiStrings = {
 	},
 	bothEditedWarning: (count, folder) => `其中 ${n(count)} 页在 Obsidian 中也已修改，你的版本同样会放进“${folder}”。`,
 	tickedTwice: '不同来源中有同名笔记本，将分别导入并加“(2)”区分；如为同一本，请只勾选一处。',
+	besideForeign: '目标文件夹中已有非插件导入的同名文件夹，这些笔记本加“(2)”导入，原文件夹不变。',
+	besideForeignOne: '目标文件夹中已有非插件导入的同名文件夹，这本笔记本加“(2)”导入，原文件夹不变。',
 	noUpdates: '没有发现更新。',
 	noUpdatesReconvert: '没有发现更新。点击分区可以按现在的设置重新转换。',
 	startUpdate: '开始更新',
@@ -786,7 +793,7 @@ const ja: UiStrings = {
 	checking: 'インポート先を確認中...',
 	nothingChosen: 'チェックが入っていません。',
 	nothingToImport: 'インポートできるセクションはありません。すべてインポート済みか、読み込めません。',
-	allTaken: 'インポート先に同じ名前のフォルダーがすでにあり、OneNote Ferry でインポートしたものではありません。別のインポート先を選んでください。',
+	allTaken: 'インポート先に、プラグインでインポートしたものではない同名のフォルダーがあります。別のインポート先を選んでください。',
 	noSectionsAnywhere: '選んだノートブックにはセクションがありません。',
 	folderUnreadable: error => `インポート先を読み込めません：${error}`,
 	reportMissing: 'レポートのファイルが見つかりません。移動または削除された可能性があります。',
@@ -839,6 +846,8 @@ const ja: UiStrings = {
 	},
 	bothEditedWarning: (count, folder) => `うち ${n(count)} ページは Obsidian でも編集済みです。あなたの版も「${folder}」に移します。`,
 	tickedTwice: '同名のノートブックは「(2)」を付けて両方インポート。同じなら1つ選んでください。',
+	besideForeign: 'インポート先にプラグインでインポートしたものではない同名のフォルダーがあるため、これらのノートブックは「(2)」を付けてインポートします。元のフォルダーはそのままです。',
+	besideForeignOne: 'インポート先にプラグインでインポートしたものではない同名のフォルダーがあるため、このノートブックは「(2)」を付けてインポートします。元のフォルダーはそのままです。',
 	noUpdates: '更新はありません。',
 	noUpdatesReconvert: '更新はありません。セクションをクリックすると、現在の設定で変換し直せます。',
 	startUpdate: '更新を開始',
@@ -1013,7 +1022,7 @@ const ko: UiStrings = {
 	checking: '대상 폴더를 확인하는 중...',
 	nothingChosen: '선택한 항목이 없습니다.',
 	nothingToImport: '가져올 수 있는 섹션이 없습니다. 모두 이미 가져왔거나 읽을 수 없습니다.',
-	allTaken: '대상 폴더에 같은 이름의 폴더가 이미 있으며, OneNote Ferry로 가져온 것이 아닙니다. 다른 대상 폴더를 선택하세요.',
+	allTaken: '대상 폴더에 플러그인으로 가져오지 않은 같은 이름의 폴더가 있습니다. 다른 대상 폴더를 선택하세요.',
 	noSectionsAnywhere: '선택한 전자 필기장에 섹션이 없습니다.',
 	folderUnreadable: error => `대상 폴더를 읽을 수 없습니다: ${error}`,
 	reportMissing: '보고서 파일을 찾을 수 없습니다. 이동되었거나 삭제되었을 수 있습니다.',
@@ -1066,6 +1075,8 @@ const ko: UiStrings = {
 	},
 	bothEditedWarning: (count, folder) => `그중 ${n(count)}페이지는 Obsidian에서도 수정되었습니다. 사용자의 버전도 "${folder}"(으)로 옮깁니다.`,
 	tickedTwice: '이름이 같은 전자 필기장은 따로 가져오고 "(2)"를 붙입니다. 같은 것이라면 한 곳만 선택하세요.',
+	besideForeign: '대상 폴더에 플러그인으로 가져오지 않은 같은 이름의 폴더가 있어, 이 전자 필기장은 "(2)"를 붙여 가져옵니다. 원래 폴더는 그대로 둡니다.',
+	besideForeignOne: '대상 폴더에 플러그인으로 가져오지 않은 같은 이름의 폴더가 있어, 이 전자 필기장은 "(2)"를 붙여 가져옵니다. 원래 폴더는 그대로 둡니다.',
 	noUpdates: '업데이트가 없습니다.',
 	noUpdatesReconvert: '업데이트가 없습니다. 섹션을 클릭하면 현재 설정으로 다시 변환할 수 있습니다.',
 	startUpdate: '업데이트 시작',

@@ -918,6 +918,169 @@ test('OneDrive: another OneDrive notebook of the same name (a copy) is new here,
 	assert.ok(!copy.taken);
 	assert.equal(copy.earlier, undefined);
 	assert.equal(s.ready, true);
+	assert.deepEqual(s.besideForeign(), [], 'the folder of its name is ours (another notebook): nothing to say');
+});
+
+test('OneDrive: a folder of its name that is not ours stays as it is; the notebook takes "Name (2)" once ticked, and keeps it (§11.5 item 106)', async () => {
+	const vault = { 'T/Tides/my own note.md': 'mine', 'T/Harbour/old.md': 'mine too', 'T/Harbour (2)/notes.md': 'and this' };
+	const drive = fakeOneDrive([
+		{ id: 'n1', name: 'Tides', files: ['Spring.one', 'Open Notebook.onetoc2'] },
+		{ id: 'n2', name: 'Harbour', files: ['Quay.one', 'Open Notebook.onetoc2'] },
+	]);
+	const { s } = await oneDriveSession(vault, drive);
+	const [harbour, tides] = s.choices as [typeof s.choices[0], typeof s.choices[0]];
+	for (const choice of [harbour, tides]) {
+		assert.ok(!choice.blocked, `${choice.notebook.name}: not held back`);
+		assert.equal(choice.taken, true);
+		assert.equal(choice.earlier, undefined);
+	}
+	assert.deepEqual(states(s, 1), ['free'], 'it can be ticked');
+	assert.deepEqual(s.besideForeign(), [], 'said only of those ticked');
+	s.setSections(tides, tides.notebook.sections, true);
+	await settled(s);
+	assert.deepEqual(names(s), ['Harbour', 'Tides (2)'], 'only the one ticked takes another name');
+	assert.deepEqual(s.besideForeign(), ['Tides'], 'the window says why in a line');
+	assert.ok(!tides.taken);
+	assert.equal(s.ready, true);
+	// Past every numbered folder that is not ours either.
+	s.setSections(harbour, harbour.notebook.sections, true);
+	await settled(s);
+	assert.deepEqual(names(s), ['Harbour (3)', 'Tides (2)']);
+	assert.deepEqual(s.besideForeign(), ['Harbour', 'Tides']);
+	// Looked at again (the window opened again, say): the names stay.
+	await s.refresh();
+	await settled(s);
+	assert.deepEqual(names(s), ['Harbour (3)', 'Tides (2)']);
+	assert.equal(s.ready, true);
+});
+
+test('OneDrive: a notebook imported before, renamed in OneNote to the name of a folder that is not ours, keeps its name, so its folder is not moved to "Name (2)" (§11.5 items 66, 106)', async () => {
+	const vault = {
+		'T/Harbour/my own note.md': 'mine',
+		'T/Tides/_目录.md': tagged('Tides', 'copy/n1'),
+		'T/Tides/Spring/_目录.md': toc('complete', 'Spring'),
+	};
+	// OneNote calls it Harbour now.
+	const { s } = await oneDriveSession(vault, fakeOneDrive([{ id: 'n1', name: 'Harbour', files: ['Spring.one', 'Open Notebook.onetoc2'] }]));
+	const [harbour] = s.choices as [typeof s.choices[0]];
+	assert.equal(harbour.dir, 'Tides');
+	assert.equal(harbour.byTag, true);
+	assert.deepEqual((s as any).othersFolders(harbour), [], 'the folder that is not ours is no name it must avoid');
+	(s as any).named = new Set([harbour]);
+	(s as any).renameAll(false);
+	await settled(s);
+	assert.equal(harbour.notebook.name, 'Harbour', 'its OneNote name, as the update takes it');
+	assert.deepEqual(s.besideForeign(), []);
+});
+
+// Found in review (§11.5 item 108): every "Name (n)" there that is not its own is passed over, not
+// only those up to the first free name; a "(2)" of a download is never taken for it by name; the
+// names follow the target folder; and Start waits while a name is not settled.
+const twoTides = () => fakeOneDrive([
+	{ id: 'n1', name: 'Tides', files: ['Spring.one', 'Open Notebook.onetoc2'] },
+	{ id: 'n2', name: 'Tides', files: ['Summer.one', 'Open Notebook.onetoc2'] },
+]);
+const tickAll = async (s: InstanceType<typeof ImportSession>) => {
+	for (const choice of s.choices) s.setSections(choice, choice.notebook.sections, true);
+	await settled(s);
+};
+
+test('OneDrive: a "Name (2)" that is not ours, with no "Name" there, is passed over: two notebooks of one name take "Name" and "Name (3)" (§11.5 item 108)', async () => {
+	const { s } = await oneDriveSession({ 'T/Tides (2)/mine.md': 'mine' }, twoTides());
+	await tickAll(s);
+	assert.deepEqual(names(s).sort(), ['Tides', 'Tides (3)']);
+	assert.ok(s.choices.every(choice => !choice.taken && !choice.blocked));
+	assert.equal(s.ready, true);
+});
+
+test('OneDrive: folders not ours at "Name" and "Name (3)", none at "Name (2)": the look goes past the gap, so two notebooks of one name take "(2)" and "(4)" (§11.5 item 108)', async () => {
+	const { s } = await oneDriveSession({ 'T/Tides/mine.md': 'mine', 'T/Tides (3)/mine too.md': 'mine too' }, twoTides());
+	await tickAll(s);
+	assert.deepEqual(names(s).sort(), ['Tides (2)', 'Tides (4)']);
+	assert.ok(s.choices.every(choice => !choice.taken));
+	assert.equal(s.ready, true);
+});
+
+test('OneDrive: past a same-account copy at "Name" and a folder not ours at "Name (2)", a new notebook takes "Name (3)" (§11.5 item 108)', async () => {
+	const vault = { 'T/Tides/_目录.md': tagged('Tides', 'copy/n2'), 'T/Tides/Summer/_目录.md': toc('complete', 'Summer'), 'T/Tides (2)/mine.md': 'mine' };
+	const { s } = await oneDriveSession(vault, twoTides());
+	const fresh = s.choices.find(choice => choice.notebook.sections[0]!.label === 'Spring')!;
+	s.setSections(fresh, fresh.notebook.sections, true);
+	await settled(s);
+	assert.equal(fresh.notebook.name, 'Tides (3)');
+	assert.ok(!fresh.taken);
+	assert.equal(s.ready, true);
+});
+
+test('OneDrive: a "Name (2)" of ours without its OneDrive notebook (a download\'s), or another account\'s, is not taken for it by name: it takes "Name (3)", and keeps it (§11.5 item 108)', async () => {
+	for (const second of [toc('complete', 'Tides (2)'), tagged('Tides (2)', 'other/n9')]) {
+		const vault = { 'T/Tides/mine.md': 'mine', 'T/Tides (2)/_目录.md': second, 'T/Tides (2)/Spring/_目录.md': toc('complete', 'Spring') };
+		const { s } = await oneDriveSession(vault, fakeOneDrive([{ id: 'n1', name: 'Tides', files: ['Spring.one', 'Open Notebook.onetoc2'] }]));
+		await tickAll(s);
+		const [tides] = s.choices as [typeof s.choices[0]];
+		assert.equal(tides.notebook.name, 'Tides (3)');
+		assert.equal(tides.earlier, undefined, 'not the download\'s "(2)"');
+		assert.ok(!tides.taken);
+		for (let i = 0; i < 3; i++) {
+			await s.refresh();
+			await settled(s);
+			assert.equal(tides.notebook.name, 'Tides (3)', 'the same on every look');
+			assert.equal(tides.earlier, undefined);
+		}
+		assert.equal(s.ready, true);
+	}
+});
+
+test('OneDrive: a "(2)" given for a folder not ours is given back when the target folder changes to one without it, and taken again on the way back (§11.5 item 108)', async () => {
+	const { s } = await oneDriveSession({ 'T/Tides/mine.md': 'mine' }, fakeOneDrive([{ id: 'n1', name: 'Tides', files: ['Spring.one', 'Open Notebook.onetoc2'] }]));
+	await tickAll(s);
+	assert.deepEqual(names(s), ['Tides (2)']);
+	s.setFolder('U');
+	await settled(s);
+	assert.deepEqual(names(s), ['Tides']);
+	assert.deepEqual(s.besideForeign(), []);
+	assert.equal(s.ready, true);
+	s.setFolder('T');
+	await settled(s);
+	assert.deepEqual(names(s), ['Tides (2)']);
+	assert.deepEqual(s.besideForeign(), ['Tides']);
+});
+
+test('OneDrive: a folder of its name in another case that is not ours: it takes "Name (2)" too (§11.5 item 108)', async () => {
+	const { s } = await oneDriveSession({ 'T/tides/mine.md': 'mine' }, fakeOneDrive([{ id: 'n1', name: 'Tides', files: ['Spring.one', 'Open Notebook.onetoc2'] }]));
+	const [tides] = s.choices as [typeof s.choices[0]];
+	assert.ok(!tides.blocked);
+	await tickAll(s);
+	assert.equal(tides.notebook.name, 'Tides (2)');
+	assert.equal(s.ready, true);
+});
+
+test('Start waits while a ticked notebook\'s name is not settled (its folder is another\'s): nothing is downloaded for an import that would stop at it (§11.5 item 108)', async () => {
+	const { s } = await oneDriveSession({}, fakeOneDrive([{ id: 'n1', name: 'Tides', files: ['Spring.one', 'Open Notebook.onetoc2'] }]));
+	await tickAll(s);
+	assert.equal(s.ready, true);
+	s.choices[0]!.taken = true;
+	assert.equal(s.ready, false);
+});
+
+test('from a download (found by name), a folder of its name that is not ours still holds the notebook back (§11.5 item 106)', async () => {
+	const { s } = await session({ 'T/Tides/my own note.md': 'mine' }, { a: [notebook('Tides', ['Spring'])] });
+	assert.equal(s.choices[0]!.blocked, true);
+	assert.ok(!s.choices[0]!.taken);
+	assert.deepEqual(names(s), ['Tides']);
+});
+
+test('OneDrive: imported as "Name (2)" beside a folder that is not ours, it is found there by its OneDrive notebook afterwards (§11.5 item 106)', async () => {
+	const vault = {
+		'T/Tides/my own note.md': 'mine',
+		'T/Tides (2)/_目录.md': tagged('Tides (2)', 'copy/n1'),
+		'T/Tides (2)/Spring/_目录.md': toc('complete', 'Spring'),
+	};
+	const { s } = await oneDriveSession(vault, fakeOneDrive([{ id: 'n1', name: 'Tides', files: ['Spring.one', 'Open Notebook.onetoc2'] }]));
+	const [tides] = s.choices as [typeof s.choices[0]];
+	assert.equal(tides.dir, 'Tides (2)');
+	assert.equal(tides.byTag, true);
+	assert.ok(!tides.taken && !tides.blocked);
 });
 
 test('OneDrive: a folder of its name tagged by another account, or not tagged, is found by name, as before', async () => {

@@ -23,7 +23,7 @@ import { planNotebook, readArchive } from '../core/sync.ts';
 import type { Archive, NotebookPlan, PagePlan, PlanItem, ScannedPage, ScannedSection } from '../core/sync.ts';
 import { recordedPlanOptions } from '../core/update.ts';
 import type { UpdateResult } from '../core/update.ts';
-import { nameCollator } from '../core/names.ts';
+import { nameCollator, numberedName } from '../core/names.ts';
 import type { RemoteFile, RemoteNotebook } from '../core/onedrive.ts';
 import { notebookFolder } from '../core/write.ts';
 import type { IncompleteZip } from '../node/download.ts';
@@ -140,13 +140,16 @@ export interface NotebookChoice {
 	dir?: string;
 	/** What an update would do, once each of its sections has been read (with `earlier`). */
 	plan?: NotebookPlan;
-	/** A folder of its name is in the target folder, but not a notebook of ours: it cannot go there. */
+	/** A folder of its name is in the target folder, but not a notebook of ours: it cannot go there (from a download; from OneDrive it takes another name, see taken). */
 	blocked?: boolean;
 	/** That folder is spelled otherwise (another case): it is the same folder on disk, but not this name in the vault. */
 	otherSpelling?: boolean;
 	/** Found by the OneDrive notebook its contents page carries (§11.5 item 66), whatever its folder is called. */
 	byTag?: boolean;
-	/** The folder of its name is another OneDrive notebook of the same account (a copy of the same name): it takes another name. */
+	/**
+	 * The folder of its name is another OneDrive notebook of the same account (a copy of the same name),
+	 * or, for a notebook from OneDrive, a folder that is not ours (§11.5 item 106): it takes another name.
+	 */
 	taken?: boolean;
 }
 
@@ -302,6 +305,10 @@ export class ImportSession {
 	private lookups = 0;
 	/** Folders of the target folder whose contents page carries a OneDrive notebook, by it (from the last look; §11.5 item 66). */
 	private taggedFolders = new Map<string, string[]>();
+	/** Folders of the target folder of a OneDrive notebook's OneNote name that are not ours: it takes "Name (2)", and the window says why (from the last look; §11.5 item 106). */
+	private foreignFolders = new Set<string>();
+	/** Folders of the target folder a OneDrive notebook new to it may not go into: those, and every "Name (n)" not its own (from the last look; §11.5 item 108). */
+	private avoidFolders = new Set<string>();
 	/** Sections read for an update, by download and section path (they do not depend on the target folder). */
 	private readonly scans = new Map<string, Map<string, Scan>>();
 	/** What earlier sessions read, by download (loaded once, see useKept). */
@@ -411,6 +418,8 @@ export class ImportSession {
 		}
 		if (!this.open) return;
 		this.archives.clear();
+		// Names may be given anew for what the target folder holds now (see settleNames).
+		this.renamings = 0;
 		await this.lookUp();
 	}
 
@@ -863,7 +872,8 @@ export class ImportSession {
 
 	/**
 	 * Looks at the target folder for each notebook: a folder of an earlier import of it (it is
-	 * updated), a folder of its name that is not ours (it cannot go there), or nothing. Then the
+	 * updated), a folder of its name that is not ours (it cannot go there; one from OneDrive takes
+	 * another name), or nothing. Then the
 	 * notebooks imported before are compared with what the download has.
 	 */
 	private async lookUp(): Promise<void> {
@@ -881,6 +891,31 @@ export class ImportSession {
 			const tagOfFolder = new Map([...tagged].flatMap(([tag, folders]) => folders.map(folder => [key(folder), tag] as const)));
 			if (lookup !== this.lookups || !this.open) return;
 			this.taggedFolders = tagged;
+			// Folders a OneDrive notebook new to the target folder may not go into (§11.5 items 106, 108):
+			// that of its OneNote name when it is not ours (or is there under another spelling), and every
+			// "Name (n)" there but its own (it is found by its OneDrive notebook, never by such a name).
+			// All of them are looked at each time, from its OneNote name, so the name it takes is the
+			// same however often the target folder is looked at, and changes with it.
+			const avoid = new Set<string>(), foreign = new Set<string>();
+			for (const choice of this.choices) {
+				const tag = this.oneDriveTag(choice);
+				if (tag === undefined) continue;
+				const own = notebookFolder(choice.originalName, STRINGS[this.language]);
+				if (sink.hasChild(own) && !tagOfFolder.has(key(own))) {
+					if (!sink.exists(own)) avoid.add(own);
+					else if (!await earlierNotebook(sink, own, choice.notebook)) {
+						avoid.add(own);
+						foreign.add(own);
+					}
+				}
+				for (let n = 2; n < 100; n++) {
+					const folder = notebookFolder(numberedName(choice.originalName, n), STRINGS[this.language]);
+					if (sink.hasChild(folder) && tagOfFolder.get(key(folder)) !== tag) avoid.add(folder);
+				}
+			}
+			if (lookup !== this.lookups || !this.open) return;
+			this.foreignFolders = foreign;
+			this.avoidFolders = avoid;
 			for (const choice of this.choices) {
 				if (lookup !== this.lookups || !this.open) return;
 				// From OneDrive: where its contents page says it is, whatever the folder is called now. In
@@ -901,6 +936,12 @@ export class ImportSession {
 					found.set(choice, {});
 					continue;
 				}
+				// From OneDrive, a folder it may not go into (see avoid): it takes another name, never by
+				// name another notebook's folder ("Name (2)" of a download, say; §11.5 item 108).
+				if (tag !== undefined && avoid.has(dir)) {
+					found.set(choice, { taken: true });
+					continue;
+				}
 				// Ours only under this very spelling: another case is the same folder on disk but not in the vault's index.
 				if (!sink.exists(dir)) {
 					found.set(choice, { blocked: true, otherSpelling: true });
@@ -913,7 +954,10 @@ export class ImportSession {
 					continue;
 				}
 				const earlier = await earlierNotebook(sink, dir, choice.notebook, reportedEntry(recorded, dir));
-				found.set(choice, earlier ? { earlier, dir } : { blocked: true });
+				if (earlier) found.set(choice, { earlier, dir });
+				// Not ours. From OneDrive it is found by its OneDrive notebook from now on: it takes another
+				// name (§11.5 item 106). From elsewhere it is found by name, so it could go nowhere else.
+				else found.set(choice, tag !== undefined ? { taken: true } : { blocked: true });
 			}
 		}
 		catch (error) {
@@ -956,18 +1000,38 @@ export class ImportSession {
 		return id && drive ? `${drive}/${id}` : undefined;
 	}
 
-	/** Folders a OneDrive notebook may not be named after: those of the account's other notebooks. */
+	/**
+	 * Folders a OneDrive notebook may not be named after: those of the account's other notebooks, and,
+	 * for one new to the target folder, those that are not ours (§11.5 item 106). One imported before
+	 * keeps its name: renamed in OneNote to a name such a folder has, its folder keeps its name
+	 * (§11.5 item 66), rather than following to "Name (2)".
+	 */
 	private othersFolders(choice: NotebookChoice | undefined): string[] {
 		const tag = choice && this.oneDriveTag(choice);
 		if (tag === undefined) return [];
-		return [...this.taggedFolders].filter(([other]) => other !== tag && driveOf(other) === driveOf(tag)).flatMap(([, folders]) => folders);
+		const others = [...this.taggedFolders].filter(([other]) => other !== tag && driveOf(other) === driveOf(tag)).flatMap(([, folders]) => folders);
+		return choice!.earlier ? others : [...others, ...this.avoidFolders];
 	}
 
-	/** Gives names again when the notebooks wanted are not those the names were given for, or one wanted would go into another's folder (see lookUp). */
+	/** The names distinctNames would give the notebooks wanted, without giving them (see settleNames). */
+	private namesNow(wanted: NotebookChoice[]): string[] {
+		const standIns = wanted.map(choice => ({ name: choice.originalName, sections: [] }) as unknown as DownloadNotebook);
+		const choiceOf = new Map(standIns.map((notebook, i) => [notebook, wanted[i]]));
+		distinctNames(standIns, RESERVED, notebook => this.othersFolders(choiceOf.get(notebook)));
+		return standIns.map(notebook => notebook.name);
+	}
+
+	/**
+	 * Gives names again when the notebooks wanted are not those the names were given for, one wanted
+	 * would go into another's folder (see lookUp), or the target folder calls for other names now (it
+	 * changed, or a folder in it went away: a "Name (2)" is given back, §11.5 item 108).
+	 */
 	private settleNames(): void {
-		const wanted = new Set(this.choices.filter(choice => this.wanted(choice)));
+		const wantedList = this.choices.filter(choice => this.wanted(choice));
+		const wanted = new Set(wantedList);
 		const taken = this.choices.some(choice => choice.taken && this.named.has(choice));
-		if (this.renamings < 3 && (taken || wanted.size !== this.named.size || [...wanted].some(choice => !this.named.has(choice)))) {
+		const stale = () => this.namesNow(wantedList).some((name, i) => name !== wantedList[i].notebook.name);
+		if (this.renamings < 3 && (taken || wanted.size !== this.named.size || [...wanted].some(choice => !this.named.has(choice)) || stale())) {
 			this.renamings++;
 			this.renameAll(false);
 		}
@@ -1450,6 +1514,15 @@ export class ImportSession {
 	}
 
 	/**
+	 * Notebooks from OneDrive ticked that take another name ("Name (2)") because a folder of their
+	 * name in the target folder is not ours (§11.5 item 106): the window says so in a line.
+	 */
+	besideForeign(): string[] {
+		return this.included().filter(choice => !choice.earlier && this.oneDriveTag(choice) !== undefined && choice.notebook.name !== choice.originalName
+			&& this.foreignFolders.has(notebookFolder(choice.originalName, STRINGS[this.language]))).map(choice => choice.originalName);
+	}
+
+	/**
 	 * Notebooks new to the target folder ticked in more than one source under one name (by its name
 	 * in OneNote): each would be imported again as "Name (2)". Whether they are one notebook cannot
 	 * be told before the import (a download carries no OneDrive ID, and OneDrive's are not downloaded
@@ -1544,7 +1617,9 @@ export class ImportSession {
 		// Never two notebooks into one folder (see updaterOf; new ones get " (2)").
 		const folders = included.map(choice => key(choice.dir ?? notebookFolder(choice.notebook.name, STRINGS[this.language])));
 		return this.open && !this.starting && !this.reading && !this.checking && !this.findingLocked && !this.checkingUpdates
-			&& !this.downloads.some(download => download.missing) && !this.folderError && !folderProblem(this.folder) && included.length > 0 && new Set(folders).size === folders.length;
+			&& !this.downloads.some(download => download.missing) && !this.folderError && !folderProblem(this.folder) && included.length > 0 && new Set(folders).size === folders.length
+			// A name not settled yet (its folder is another's): nothing is downloaded for an import that would stop at it (§11.5 item 108).
+			&& !included.some(choice => choice.taken);
 	}
 
 	/** Runs the import, the update, or both. Resolves when it ends (finished, stopped or failed). */

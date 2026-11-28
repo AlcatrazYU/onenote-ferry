@@ -344,6 +344,8 @@ export class ImportWizard extends Modal {
 				counts.sections ? ui.willImport(counts.notebooks, counts.sections, formatBytes(counts.bytes), counts.unreadable) : '',
 				// New notebooks of one name ticked in more than one source: imported each, said in a line, plainly (§11.5 item 84).
 				counts.sections && session.tickedTwice().length ? ui.tickedTwice : '',
+				// From OneDrive beside a folder of its name that is not ours: it takes "Name (2)" (§11.5 item 106).
+				counts.sections && session.besideForeign().length ? session.besideForeign().length === 1 ? ui.besideForeignOne : ui.besideForeign : '',
 				changes.updated || changes.added || changes.restored || changes.reconverted ? ui.willUpdate(changes.updated, changes.added, changes.restored, changes.reconverted, folder) : '',
 				// Why the settings do not reach sections updated because OneNote changed them: said once, where the plan is.
 				updating && session.ownSettingsKept ? ui.ownSettingsKept : '',
