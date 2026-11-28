@@ -276,13 +276,18 @@
 .onenote-ferry-row-progress .setting-progress-bar-inner {
 	border-radius: 0;
 }
-/* How much there is is not known yet: the filled part slides back and forth. */
+/* How much there is is not known yet: the filled part slides from one end of the track to the other
+   and back, inside it. It is 30% of the track wide (wizard.ts sets it), so 70% of the track is 7/3 of
+   its own width; the track cuts off anything that would go past its ends. */
+.onenote-ferry-indeterminate .setting-progress-bar {
+	overflow: hidden;
+}
 .onenote-ferry-indeterminate .setting-progress-bar-inner {
 	animation: onenote-ferry-slide 1.2s ease-in-out infinite alternate;
 }
 @keyframes onenote-ferry-slide {
-	from { transform: translateX(-20%); }
-	to { transform: translateX(260%); }
+	from { transform: translateX(0); }
+	to { transform: translateX(calc(100% * 7 / 3)); }
 }
 
 /* "Find notebooks in other folders": the drive as a tree, the size of the window it is in. */
