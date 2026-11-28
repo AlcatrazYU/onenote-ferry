@@ -1,11 +1,16 @@
-# OneNote Ferry 1.1.2
+# OneNote Ferry 1.1.3
 
-Two fixes to notebooks' contents pages. Pages and attachments are converted exactly as with 1.1.1.
+Pages and attachments are converted exactly as with 1.1.2.
+
+## Changes
+
+- When you import from OneDrive and the target folder already has a folder with a notebook's name that the plugin did not import, the notebook is now imported as "Name (2)" next to it, and that folder is left as it is. The import window says so. Before, the notebook could not be ticked. Notebooks from a folder downloaded from the OneDrive website, a zip or a `.onepkg` are found by their names, so for them nothing changes: choose another target folder, or rename that folder first.
+- The settings now say that the download cache is shared by all vaults on this computer, so clearing it in one vault clears it for all of them. Clear it when no vault is importing or checking for updates.
 
 ## Fixes
 
-- A check for updates that updated or reconverted some sections of a notebook no longer drops what the notebook's contents page and the conversion report said about its sections that could not be converted: a password protected section, one whose conversion failed, or one that did not download completely. Before, they were then listed as if they had been imported. A notebook an earlier version updated gets these marks back the next time a check for updates updates or reconverts one of its sections.
-- A notebook's contents page no longer begins with a note saying that sections are sorted by name. They have been listed in the order OneNote shows them since 1.0.0 (since 1.1.1 for notebooks imported directly from OneDrive). A contents page you already have loses the note the next time a check for updates rewrites it.
+- While the import window cannot tell yet how far it is, the sliding part of its progress bar now stays inside the bar.
+- In a notebook imported as "Name (2)", links to its sections keep working after a check for updates writes a page again. A check for updates no longer takes "(2)" for a rename in OneNote when the conversion report has been deleted.
 
 ## Requirements
 
