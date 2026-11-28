@@ -1090,6 +1090,45 @@ async function updateTagged(vault: MemorySink, version: Version, name: string, d
 const V2_SPRING: Version = { Spring: { pages: [page('a', 'One', 'one, second version', 2), page('b', 'Two', 'two'), page('c', 'Three', 'three')] }, Summer: V1.Summer! };
 const reportOf = async (vault: MemorySink) => reportedNotebooks(vault, zhHans);
 
+// A notebook from OneDrive imported as "Tides (2)" beside a folder of the user's called Tides (§11.5
+// items 106, 108): links in it name the notebook as OneNote does, and its "(2)" is no OneNote rename.
+const toSpring = (label: string) => rich([run(label, { link: true, href: 'onenote:https://x.example/Documents/Tides/Spring.one#Spring&section-id={DDDDDDDD-0000-0000-0000-000000000002}&end' })]);
+const BESIDE_1: Version = { Spring: { pages: [page('a', 'One', 'one')] }, Summer: { pages: [page('s', 'Sun', 'see', 1, [toSpring('to Spring')])] } };
+const BESIDE_2: Version = { Spring: BESIDE_1.Spring!, Summer: { pages: [page('s', 'Sun', 'see, changed', 2, [toSpring('to Spring')])] } };
+
+async function importedBeside(): Promise<MemorySink> {
+	const vault = memorySink();
+	await vault.writeText('Tides/mine.md', 'the user\'s own');
+	const h: ImportHost = { sink: vault, parse: parser(BESIDE_1), isPasswordProtected: async () => false, listFolders: folders(vault) };
+	const [notebook] = download(BESIDE_1);
+	renameNotebook(notebook!, 'Tides (2)');
+	const result = await importNotebooks([notebook!], h, { languageFor: () => 'zh-Hans', ...OPTIONS, links: true, oneDriveOf: () => TAG });
+	await writeReport(vault, zhHans, result, { at: new Date(2026, 10, 1), sources: ['OneDrive'], options: OPTIONS }, await folders(vault)());
+	return vault;
+}
+const springLink = (vault: MemorySink) => textOf(vault, 'Tides (2)/Summer/Sun.md')!.split('\n').find(line => line.includes('to Spring'));
+
+test('imported as "Name (2)": a link to one of its sections still resolves after an update writes the page again (§11.5 item 108)', async () => {
+	const vault = await importedBeside();
+	assert.equal(springLink(vault), '[to Spring](<../Spring/_目录.md>)', 'as the import wrote it');
+	await updateWith(vault, BESIDE_2, [await taggedRequest(BESIDE_2, 'Tides', 'Tides (2)')]);
+	assert.match(textOf(vault, 'Tides (2)/Summer/Sun.md')!, /see, changed/);
+	assert.equal(springLink(vault), '[to Spring](<../Spring/_目录.md>)');
+});
+
+test('imported as "Name (2)", the report deleted: the update takes "(2)" for no OneNote rename, and the folder stays (§11.5 item 108)', async () => {
+	for (const userFolderGone of [false, true]) {
+		const vault = await importedBeside();
+		vault.files.delete(`${zhHans.reportName}.json`);
+		vault.files.delete(`${zhHans.reportName}.md`);
+		if (userFolderGone) vault.files.delete('Tides/mine.md');
+		await updateWith(vault, BESIDE_2, [await taggedRequest(BESIDE_2, 'Tides', 'Tides (2)')]);
+		assert.match(textOf(vault, 'Tides (2)/Summer/Sun.md')!, /see, changed/, 'updated where it is');
+		assert.match(textOf(vault, 'Tides (2)/_目录.md')!, /^# Tides \(2\)$/m);
+		assert.doesNotMatch(textOf(vault, '_更新记录/2026-12-01 1430.md')!, /原名/);
+	}
+});
+
 test('a notebook from OneDrive: its contents page and its report entry carry the OneDrive notebook', async () => {
 	const vault = await importedFromOneDrive(V1);
 	assert.match(textOf(vault, 'Tides/_目录.md')!, /^onedrive-notebook: "drive-1\/ITEM!1"$/m);

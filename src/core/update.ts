@@ -1160,7 +1160,11 @@ export async function updateNotebooks(requests: UpdateRequest[], host: UpdateHos
 		// The name it was imported under, and its OneNote name then (the contents page's heading when the report has none).
 		const importedAs = report?.notebook ?? tocHeading(toc) ?? notebook.name;
 		const oneNoteNow = notebook.sourceName ?? notebook.name;
-		const oneNoteThen = report?.originalName ?? importedAs;
+		// With no record (the report deleted), a heading that is its OneNote name numbered ("Name (2)")
+		// was given here, beside a folder of that name, not by OneNote: no rename (§11.5 item 108).
+		const numbered = / \((\d+)\)$/.exec(importedAs);
+		const namedHere = !report && numbered !== null && composedText(numberedName(oneNoteNow, Number(numbered[1]))) === composedText(importedAs);
+		const oneNoteThen = report?.originalName ?? (namedHere ? oneNoteNow : importedAs);
 		// Renamed in OneNote (known only for a notebook found by its OneDrive notebook): it takes the new
 		// name; otherwise it keeps the one it was imported under ("Name (2)" stays so).
 		const renamed = tagged && composedText(oneNoteNow) !== composedText(oneNoteThen);
@@ -1421,7 +1425,11 @@ async function fixLinks(host: Pick<UpdateHost, 'vault' | 'listFolders'>, ctx: Co
 		const tocName = `${STRINGS[notebook.language].tocFileName}.md`;
 		for (const listed of finalListing(state, notebook)) {
 			if (listed.folder === undefined || listed.unlinked || listed.skipped) continue;
-			converted.push({ source: [notebook.notebook, ...listed.groups, listed.section].map(part => part.normalize('NFC')), toc: joinPath(notebook.dir, listed.folder, tocName) });
+			const toc = joinPath(notebook.dir, listed.folder, tocName);
+			converted.push({ source: [notebook.notebook, ...listed.groups, listed.section].map(part => part.normalize('NFC')), toc });
+			// A notebook here under another name ("Name (2)"): links name it as OneNote does, as an import
+			// knows them (§11.5 item 108).
+			if (notebook.originalName !== undefined) converted.push({ source: [notebook.originalName, ...listed.groups, listed.section].map(part => part.normalize('NFC')), toc, alias: true });
 		}
 	}
 	const index = await buildLinkIndex(vault, notebookFolders, converted, names);
