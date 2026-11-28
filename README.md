@@ -148,7 +148,7 @@ Inside a notebook, the names follow the language it was imported with, for examp
 - The sign-in is kept in Obsidian's secret storage, not in the plugin's settings file. `Sign out` in the plugin's settings forgets it on this device.
 - To withdraw the plugin's access, go to [account.live.com/consent/Manage](https://account.live.com/consent/Manage) for a personal account, or [myapps.microsoft.com](https://myapps.microsoft.com) for a work or school account.
 
-**Cache.** Outside your vault, in `~/Library/Caches/onenote-ferry` on macOS, `%LOCALAPPDATA%\onenote-ferry` on Windows and `~/.cache/onenote-ferry` on Linux (`$XDG_CACHE_HOME/onenote-ferry` when that is set), the plugin keeps two things. In `onedrive`: the notebooks downloaded from OneDrive, so that later only changes are downloaded. In `scans`: what each check for updates read of your sections (page titles and times), so that a check after Obsidian restarts reads only the sections that changed. `Download cache` in the plugin's settings shows how much space the downloads take, and its `Clear` button removes both; your notes in the vault are not affected. Before you uninstall the plugin, clear the cache, or delete the `onenote-ferry` folder above.
+**Cache.** Outside your vault, in `~/Library/Caches/onenote-ferry` on macOS, `%LOCALAPPDATA%\onenote-ferry` on Windows and `~/.cache/onenote-ferry` on Linux (`$XDG_CACHE_HOME/onenote-ferry` when that is set), the plugin keeps two things. In `onedrive`: the notebooks downloaded from OneDrive, so that later only changes are downloaded. In `scans`: what each check for updates read of your sections (page titles and times), so that a check after Obsidian restarts reads only the sections that changed. `Download cache` in the plugin's settings shows how much space the downloads take, and its `Clear` button removes both; your notes in the vault are not affected. All vaults on this computer share this cache, so clearing it in any vault deletes it for all of them: clear it only when no vault, this one included, is importing or checking for updates. Before you uninstall the plugin from the last vault that uses it, clear the cache, or delete the `onenote-ferry` folder above.
 
 OneNote Ferry is an independent project, not made or endorsed by Microsoft. OneNote and OneDrive are trademarks of Microsoft.
 
@@ -335,7 +335,7 @@ OneNote/                   导入到的文件夹
 - 登录状态保存在 Obsidian 的安全存储中，不在插件的设置文件里。在插件设置中点击 `退出登录`，即可在这台设备上清除。
 - 要撤销插件的访问权限：个人账号请前往 [account.live.com/consent/Manage](https://account.live.com/consent/Manage)，工作或学校账号请前往 [myapps.microsoft.com](https://myapps.microsoft.com)。
 
-**缓存。** 插件在仓库外的缓存文件夹里保存两样东西，位置是：macOS 上 `~/Library/Caches/onenote-ferry`，Windows 上 `%LOCALAPPDATA%\onenote-ferry`，Linux 上 `~/.cache/onenote-ferry`（设了 `XDG_CACHE_HOME` 时是 `$XDG_CACHE_HOME/onenote-ferry`）。`onedrive` 里是从 OneDrive 下载的笔记本，以便以后只下载改动；`scans` 里是每次检查更新读到的各分区页面清单（页面标题和时间），以便重启 Obsidian 后再检查时，只读有改动的分区。插件设置中的 `下载缓存` 一栏显示下载占用的空间，点击旁边的 `清除` 会把这两样一起清除；仓库中的笔记不受影响。卸载插件之前，请先清除缓存，或直接删掉上面的 `onenote-ferry` 文件夹。
+**缓存。** 插件在仓库外的缓存文件夹里保存两样东西，位置是：macOS 上 `~/Library/Caches/onenote-ferry`，Windows 上 `%LOCALAPPDATA%\onenote-ferry`，Linux 上 `~/.cache/onenote-ferry`（设了 `XDG_CACHE_HOME` 时是 `$XDG_CACHE_HOME/onenote-ferry`）。`onedrive` 里是从 OneDrive 下载的笔记本，以便以后只下载改动；`scans` 里是每次检查更新读到的各分区页面清单（页面标题和时间），以便重启 Obsidian 后再检查时，只读有改动的分区。插件设置中的 `下载缓存` 一栏显示下载占用的空间，点击旁边的 `清除` 会把这两样一起清除；仓库中的笔记不受影响。这份缓存由这台电脑上的所有仓库共用，在任一仓库中清除，都会删除这份共用的缓存；请在没有任何仓库（包括当前仓库）正在导入或检查更新时清除。在最后一个使用本插件的仓库中卸载插件之前，请先清除缓存，或直接删掉上面的 `onenote-ferry` 文件夹。
 
 OneNote Ferry 是独立项目，并非由微软制作或认可。OneNote 和 OneDrive 是微软的商标。
 
@@ -526,7 +526,7 @@ OneNote/                   インポート先のフォルダー
 - サインインの状態は Obsidian の安全な保存領域に保存され、プラグインの設定ファイルには入りません。プラグインの設定で `サインアウト` をクリックすると、このデバイスから消去されます。
 - プラグインへのアクセス許可を取り消すには、個人用アカウントは [account.live.com/consent/Manage](https://account.live.com/consent/Manage)、職場または学校のアカウントは [myapps.microsoft.com](https://myapps.microsoft.com) で行います。
 
-**キャッシュ。** プラグインは保管庫の外のキャッシュフォルダーに 2 つのものを保存します。場所は macOS では `~/Library/Caches/onenote-ferry`、Windows では `%LOCALAPPDATA%\onenote-ferry`、Linux では `~/.cache/onenote-ferry`（`XDG_CACHE_HOME` を設定している場合は `$XDG_CACHE_HOME/onenote-ferry`） です。`onedrive` には OneDrive からダウンロードしたノートブックがあり、あとで変更分だけをダウンロードするのに使います。`scans` には更新の確認で読み取った各セクションのページの一覧（ページのタイトルと時刻）があり、Obsidian を再起動したあとの確認で、変更のあったセクションだけを読むのに使います。プラグインの設定の `ダウンロードキャッシュ` でダウンロードが使っている容量を確認でき、その横の `クリア` で両方を消去します。保管庫のノートには影響しません。プラグインをアンインストールする前にキャッシュをクリアするか、上の `onenote-ferry` フォルダーを削除してください。
+**キャッシュ。** プラグインは保管庫の外のキャッシュフォルダーに 2 つのものを保存します。場所は macOS では `~/Library/Caches/onenote-ferry`、Windows では `%LOCALAPPDATA%\onenote-ferry`、Linux では `~/.cache/onenote-ferry`（`XDG_CACHE_HOME` を設定している場合は `$XDG_CACHE_HOME/onenote-ferry`） です。`onedrive` には OneDrive からダウンロードしたノートブックがあり、あとで変更分だけをダウンロードするのに使います。`scans` には更新の確認で読み取った各セクションのページの一覧（ページのタイトルと時刻）があり、Obsidian を再起動したあとの確認で、変更のあったセクションだけを読むのに使います。プラグインの設定の `ダウンロードキャッシュ` でダウンロードが使っている容量を確認でき、その横の `クリア` で両方を消去します。保管庫のノートには影響しません。このキャッシュはこのコンピューターのすべての保管庫で共有しているため、どの保管庫でクリアしても、この共有のキャッシュが削除されます。どの保管庫（この保管庫を含む）でもインポートや更新の確認をしていないときにクリアしてください。プラグインを使っている最後の保管庫でアンインストールする前に、キャッシュをクリアするか、上の `onenote-ferry` フォルダーを削除してください。
 
 OneNote Ferry は独立したプロジェクトであり、Microsoft が作成または承認したものではありません。OneNote と OneDrive は Microsoft の商標です。
 
@@ -717,7 +717,7 @@ OneNote/                   가져올 위치의 폴더
 - 로그인 상태는 Obsidian의 보안 저장소에 보관되며, 플러그인 설정 파일에는 들어가지 않습니다. 플러그인 설정에서 `로그아웃`을 클릭하면 이 기기에서 지워집니다.
 - 플러그인의 접근 권한을 철회하려면, 개인 계정은 [account.live.com/consent/Manage](https://account.live.com/consent/Manage), 회사 또는 학교 계정은 [myapps.microsoft.com](https://myapps.microsoft.com)에서 하세요.
 
-**캐시.** 플러그인은 보관함 밖의 캐시 폴더에 두 가지를 둡니다. 위치는 macOS에서는 `~/Library/Caches/onenote-ferry`, Windows에서는 `%LOCALAPPDATA%\onenote-ferry`, Linux에서는 `~/.cache/onenote-ferry`(`XDG_CACHE_HOME`을 설정했다면 `$XDG_CACHE_HOME/onenote-ferry`)입니다. `onedrive`에는 OneDrive에서 다운로드한 전자 필기장이 있어, 나중에 바뀐 부분만 다운로드하는 데 씁니다. `scans`에는 업데이트 확인에서 읽은 각 섹션의 페이지 목록(페이지 제목과 시각)이 있어, Obsidian을 다시 시작한 뒤 확인할 때 바뀐 섹션만 읽는 데 씁니다. 플러그인 설정의 `다운로드 캐시`에서 다운로드가 차지하는 크기를 확인할 수 있고, 그 옆의 `지우기`로 둘 다 지웁니다. 보관함의 노트에는 영향이 없습니다. 플러그인을 제거하기 전에 캐시를 지우거나, 위의 `onenote-ferry` 폴더를 삭제해 주세요.
+**캐시.** 플러그인은 보관함 밖의 캐시 폴더에 두 가지를 둡니다. 위치는 macOS에서는 `~/Library/Caches/onenote-ferry`, Windows에서는 `%LOCALAPPDATA%\onenote-ferry`, Linux에서는 `~/.cache/onenote-ferry`(`XDG_CACHE_HOME`을 설정했다면 `$XDG_CACHE_HOME/onenote-ferry`)입니다. `onedrive`에는 OneDrive에서 다운로드한 전자 필기장이 있어, 나중에 바뀐 부분만 다운로드하는 데 씁니다. `scans`에는 업데이트 확인에서 읽은 각 섹션의 페이지 목록(페이지 제목과 시각)이 있어, Obsidian을 다시 시작한 뒤 확인할 때 바뀐 섹션만 읽는 데 씁니다. 플러그인 설정의 `다운로드 캐시`에서 다운로드가 차지하는 크기를 확인할 수 있고, 그 옆의 `지우기`로 둘 다 지웁니다. 보관함의 노트에는 영향이 없습니다. 이 캐시는 이 컴퓨터의 모든 보관함이 함께 쓰므로, 어느 보관함에서 지워도 이 공유 캐시가 삭제됩니다. 어떤 보관함(이 보관함 포함)에서도 가져오기나 업데이트 확인을 하고 있지 않을 때 지우세요. 플러그인을 쓰는 마지막 보관함에서 제거하기 전에 캐시를 지우거나, 위의 `onenote-ferry` 폴더를 삭제해 주세요.
 
 OneNote Ferry는 독립 프로젝트이며, Microsoft가 만들거나 보증한 것이 아닙니다. OneNote와 OneDrive는 Microsoft의 상표입니다.
 
