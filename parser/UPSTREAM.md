@@ -35,7 +35,7 @@ TypeScript core reads, as a native `dump` binary and as WebAssembly.
    often an old version or the version history itself: such pages failed with "unexpected object
    type: 0x20046" and were dropped, or an old version of the page was converted. Checked against the
    expectations in the Aspose.Note FOSS test suite (see `tests/samples`); files in the OneDrive
-   download format use other code and are unchanged.
+   download format use other code and are unchanged. Reported upstream in laurent22/joplin#17226.
 
 6. `parser-utils/node_functions.js` (the WebAssembly build's file access): `fileReader` can read a
    section stored uncompressed inside a zip in place. When the caller has registered
