@@ -1,16 +1,18 @@
-# OneNote Ferry 1.1.3
-
-Pages and attachments are converted exactly as with 1.1.2.
+# OneNote Ferry 1.1.4
 
 ## Changes
 
-- When you import from OneDrive and the target folder already has a folder with a notebook's name that the plugin did not import, the notebook is now imported as "Name (2)" next to it, and that folder is left as it is. The import window says so. Before, the notebook could not be ticked. Notebooks from a folder downloaded from the OneDrive website, a zip or a `.onepkg` are found by their names, so for them nothing changes: choose another target folder, or rename that folder first.
-- The settings now say that the download cache is shared by all vaults on this computer, so clearing it in one vault clears it for all of them. Clear it when no vault is importing or checking for updates.
+- Table cells keep their lines. Everything in a cell (several paragraphs, list items, pictures, files, handwriting) used to be joined into one line; now each is on a line of its own, separated by `<br>`, since a Markdown table cannot break a line otherwise. List items in a cell keep their bullet or number, and what is under a list item is indented. The text in the cells is unchanged.
+- Every tag on a paragraph is shown. A paragraph with several tags showed only the first; now each of its tags shows its symbol, each symbol once. Tags other than To Do, star, question mark, exclamation mark and light bulb were left out without notice; they are now written as 🏷️ with their name, such as 🏷️〔Contact〕.
+- A line break inside a paragraph (Shift+Enter in OneNote) is now a line break. Outside tables it was written as an unseen character, so the two lines ran together.
 
 ## Fixes
 
-- While the import window cannot tell yet how far it is, the sliding part of its progress bar now stays inside the bar.
-- In a notebook imported as "Name (2)", links to its sections keep working after a check for updates writes a page again. A check for updates no longer takes "(2)" for a rename in OneNote when the conversion report has been deleted.
+- Highlighter strokes on pictures in text boxes: when working out where a picture sits, line breaks inside the paragraphs above it are now counted as lines, and a table cell with more than one line makes the place of a picture below the table unsure, so its strokes go into a folded copy instead of being drawn where they may not belong. On the notebooks we test with, no drawing changed.
+
+## Notes imported before
+
+- Checking for updates rewrites only the pages you changed in OneNote, so the other pages keep the old layout. To get the new layout in a section, open the update window, click the section marked `No changes` so that it shows `Convert again`, and update. Pages you edited in Obsidian are left as they are.
 
 ## Requirements
 
