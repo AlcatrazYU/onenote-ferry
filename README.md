@@ -26,8 +26,8 @@ Which tool suits which situation:
 | --- | --- |
 | A few notebooks, mostly text, and you want the simplest setup | [Obsidian Importer](https://github.com/obsidianmd/obsidian-importer) (official) |
 | You are also moving notes from Evernote, Notion or other apps | [Obsidian Importer](https://github.com/obsidianmd/obsidian-importer) (official) |
-| You have OneNote for Windows and want a one-time export | [OneNote Md Exporter](https://github.com/alxnbl/onenote-md-exporter) or OneNote Ferry |
 | You have OneNote for Windows and want to keep the freeform canvas experience of your OneNote notes in Obsidian | [On2Od](https://github.com/Lalogeorgi/OneNote2Obsidian) |
+| You have OneNote for Windows and want a one-time export | [OneNote Md Exporter](https://github.com/alxnbl/onenote-md-exporter) or OneNote Ferry |
 | You use a Mac, or have many notebooks with highlights, screenshots and text boxes | OneNote Ferry |
 | You keep using OneNote and want Obsidian to follow | OneNote Ferry |
 
@@ -214,8 +214,8 @@ OneNote Ferry 在 Obsidian 里运行，把 OneNote 笔记本的每一页转换�
 | --- | --- |
 | 笔记本不多、以文字为主，想最省事 | [Obsidian Importer](https://github.com/obsidianmd/obsidian-importer)（官方） |
 | 还要迁移 Evernote、Notion 等其他软件的笔记 | [Obsidian Importer](https://github.com/obsidianmd/obsidian-importer)（官方） |
-| 有 Windows 版 OneNote，只想导出一次 | [OneNote Md Exporter](https://github.com/alxnbl/onenote-md-exporter) 或 OneNote Ferry |
 | 有 Windows 版 OneNote，想在 Obsidian 里保留 OneNote 原笔记的自由画布体验 | [On2Od](https://github.com/Lalogeorgi/OneNote2Obsidian) |
+| 有 Windows 版 OneNote，只想导出一次 | [OneNote Md Exporter](https://github.com/alxnbl/onenote-md-exporter) 或 OneNote Ferry |
 | 使用 Mac，或笔记本多，高亮、截图、文本框多 | OneNote Ferry |
 | 还会继续用 OneNote，想让 Obsidian 随之更新 | OneNote Ferry |
 
@@ -406,8 +406,8 @@ OneNote からノートを移す方法は、すでにいくつもあります。
 | --- | --- |
 | ノートブックが少なく、主に文字で、できるだけ手軽に済ませたい | [Obsidian Importer](https://github.com/obsidianmd/obsidian-importer)（公式） |
 | Evernote や Notion など、ほかのアプリのノートも移したい | [Obsidian Importer](https://github.com/obsidianmd/obsidian-importer)（公式） |
-| Windows 版 OneNote があり、一度だけエクスポートしたい | [OneNote Md Exporter](https://github.com/alxnbl/onenote-md-exporter) または OneNote Ferry |
 | Windows 版 OneNote があり、OneNote のノートの自由なキャンバスの使い心地を Obsidian でも残したい | [On2Od](https://github.com/Lalogeorgi/OneNote2Obsidian) |
+| Windows 版 OneNote があり、一度だけエクスポートしたい | [OneNote Md Exporter](https://github.com/alxnbl/onenote-md-exporter) または OneNote Ferry |
 | Mac を使っている、またはハイライト、スクリーンショット、テキストボックスの多いノートブックがたくさんある | OneNote Ferry |
 | これからも OneNote を使い、Obsidian にも反映させたい | OneNote Ferry |
 
@@ -598,8 +598,8 @@ OneNote에서 노트를 옮기는 방법은 이미 여러 가지가 있습니다
 | --- | --- |
 | 전자 필기장이 적고 주로 글자이며, 가장 간단하게 끝내고 싶을 때 | [Obsidian Importer](https://github.com/obsidianmd/obsidian-importer)(공식) |
 | Evernote, Notion 등 다른 앱의 노트도 옮길 때 | [Obsidian Importer](https://github.com/obsidianmd/obsidian-importer)(공식) |
-| Windows용 OneNote가 있고 한 번만 내보내면 될 때 | [OneNote Md Exporter](https://github.com/alxnbl/onenote-md-exporter) 또는 OneNote Ferry |
 | Windows용 OneNote가 있고, OneNote 노트의 자유로운 캔버스 사용감을 Obsidian에서도 그대로 살리고 싶을 때 | [On2Od](https://github.com/Lalogeorgi/OneNote2Obsidian) |
+| Windows용 OneNote가 있고 한 번만 내보내면 될 때 | [OneNote Md Exporter](https://github.com/alxnbl/onenote-md-exporter) 또는 OneNote Ferry |
 | Mac을 쓰거나, 하이라이트, 스크린샷, 텍스트 상자가 많은 전자 필기장이 많을 때 | OneNote Ferry |
 | 앞으로도 OneNote를 쓰면서 Obsidian에도 반영하고 싶을 때 | OneNote Ferry |
 
