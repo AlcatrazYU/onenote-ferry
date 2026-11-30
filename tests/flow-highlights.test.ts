@@ -67,6 +67,31 @@ test('a picture below what the layout cannot measure (a file\'s icon, handwritin
 	assert.equal(nearWrap?.sure, false);
 });
 
+test('a line break inside a paragraph above a picture is a line of its own, as a second paragraph would be; one at the end makes none (§11.5 item 111)', async () => {
+	const strokes = [across(4), across(4.5)];
+	const estimate = async (above: Paragraph[]) => (await placeOnPictures([box([...above, shot], { x: 2, y: 2, width: 13 })], strokes, async () => undefined))[0]!.box.top;
+	const one = await estimate([text('First line.')]);
+	const two = await estimate([text('First line.'), text('Second line.')]);
+	assert.ok(two > one);
+	assert.equal(await estimate([text('First line.\u000bSecond line.')]), two);
+	assert.equal(await estimate([text('First line.\r\nSecond line.')]), two);
+	assert.equal(await estimate([text('First line.\r')]), one);
+});
+
+test('a table cell of one paragraph with a line break, or with a paragraph under it, holds more than a line: a picture below the table is never sure (§11.5 item 111)', async () => {
+	// Where OneNote puts a picture a line below the top of its box, as under a line of text.
+	const top = 2 + 11 * 1.46 / 36 + 0.08;
+	const strokes = [across(top + 12 / 60), across(top + 52 / 60), across(top + 92 / 60)];
+	const cell = (t: string): Table => ({ kind: 'table', rows: [{ cells: [{ children: [text(t)] }] }] });
+	const [plain] = await placeOnPictures([box([cell('first second'), shot], { x: 2, y: 2, width: 13 })], strokes, profileOf);
+	assert.equal(plain?.sure, true);
+	const [broken] = await placeOnPictures([box([cell('first\u000bsecond'), shot], { x: 2, y: 2, width: 13 })], strokes, profileOf);
+	assert.equal(broken?.sure, false);
+	const nested: Table = { kind: 'table', rows: [{ cells: [{ children: [{ ...text('first'), children: [text('under it')] }] }] }] };
+	const [under] = await placeOnPictures([box([nested, shot], { x: 2, y: 2, width: 13 })], strokes, profileOf);
+	assert.equal(under?.sure, false);
+});
+
 test('a picture under eight lines of text whose line height is not known: not sure; with a stored height that gives it: sure', async () => {
 	// 42 characters a line at 11 pt in 13 half inches: eight lines.
 	const long = text('一'.repeat(8 * 42));

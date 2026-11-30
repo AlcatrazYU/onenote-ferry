@@ -148,8 +148,21 @@ const isWide = (ch: string) => /[ᄀ-ᅟ⺀-꓏가-힣豈-﫿︰-﹏＀-｠￠-�
 /** A character's width in points: CJK full width, Latin about half. */
 const widthOf = (ch: string, size: number) => (ch === ' ' ? size * 0.25 : isWide(ch) ? size : size * 0.52);
 
-/** How many lines a paragraph's text takes at a width (points). */
+/**
+ * A paragraph's text a piece for each of its lines (§11.5 item 111): a line break inside it (`\r`,
+ * `\n`, `\v`) starts a new line; one at either end makes none. Without one, the text as it is.
+ */
+function linesOf(text: string): string[] {
+	const lines = text.trim().split(/\r\n?|\n|\v/);
+	return lines.length > 1 ? lines : [text];
+}
+
+/** How many lines a paragraph's text takes at a width (points): each of its lines, wrapped. */
 function lineCount(text: string, size: number, width: number): number {
+	return linesOf(text).reduce((count, line) => count + wrappedLines(line, size, width), 0);
+}
+
+function wrappedLines(text: string, size: number, width: number): number {
 	let lines = 1, x = 0;
 	for (const ch of text) {
 		const w = widthOf(ch, size);
@@ -254,10 +267,12 @@ function flow(elements: Element[], level: number, left: number, width: number, t
 			const lineHeight = element.layout?.lineSpacing ?? size * at.lineFactor;
 			y += ((element.layout?.spaceBefore ?? 0) + lines * lineHeight + (element.layout?.spaceAfter ?? 0)) / PT;
 			above.em += lines * size;
-			// Latin letters are counted at an average width: near a wrap, a line more or fewer.
-			if (/[A-Za-z]/.test(text)) {
+			// Latin letters are counted at an average width: near a wrap, a line more or fewer; each line
+			// of the paragraph wraps on its own (§11.5 item 111).
+			for (const line of linesOf(text)) {
+				if (!/[A-Za-z]/.test(line)) continue;
 				let used = 0;
-				for (const ch of text) used += widthOf(ch, size);
+				for (const ch of line) used += widthOf(ch, size);
 				const fill = used / lineWidth, part = fill - Math.floor(fill);
 				if (fill >= 0.8 && (part <= 0.2 || part >= 0.8)) above.wrapRisk += lineHeight;
 			}
@@ -336,9 +351,13 @@ function layOutTable(table: Table, left: number, top: number, at: Flow, above: A
 	return top + table.rows.length * line / PT;
 }
 
-/** Whether a cell of the table holds more than a line of text: several things, or not a paragraph. */
+/**
+ * Whether a cell of the table holds more than a line of text: several things, not a paragraph, or a
+ * paragraph with a line break or with paragraphs under it (§11.5 item 111).
+ */
 function holdsMore(table: Table): boolean {
-	return table.rows.some(row => row.cells.some(cell => cell.children.length > 1 || cell.children.some(child => child.kind !== 'paragraph')));
+	return table.rows.some(row => row.cells.some(cell => cell.children.length > 1
+		|| cell.children.some(child => child.kind !== 'paragraph' || child.children.length > 0 || linesOf(child.runs.map(run => run.text).join('')).length > 1)));
 }
 
 /** Where the pictures inside the text boxes (and their tables) sit, with a line height for boxes that do not give their own. */
