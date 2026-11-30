@@ -219,6 +219,61 @@ test('tags on list items, inside list items and in table cells become symbols be
 		'| Stop | Note |\n| --- | --- |\n| \u2b50 East | \u2611 Check pier |\n| \u2753 West | \u2610 Ask |');
 });
 
+test('a table cell holding several things writes each on a line of its own, joined with <br> (\u00a711.5 item 110)', async () => {
+	const picture: Image = { kind: 'image', fileName: 'map.png', extension: 'png', data: stored('map.png') };
+	const table: Element = { kind: 'table', rows: [
+		{ cells: [{ children: [p('Stop')] }, { children: [p('Notes')] }] },
+		{ cells: [{ children: [p('East pier'), p('Gate 3'), picture] }, { children: [p('a|b'), p('typed <br> stays text')] }] },
+	] };
+	assert.equal(await md(page([box([table])])),
+		'| Stop | Notes |\n| --- | --- |\n| East pier<br>Gate 3<br>![](<_\u9644\u4ef6/img1.png>) | a\\|b<br>typed \\<br> stays text |');
+});
+
+test('list items in a table cell keep a bullet or their number, counted as outside a table; what is under an item or a task is indented (\u00a711.5 item 110)', async () => {
+	const todo: Tag = { checkable: true, completed: false };
+	const lines = [
+		p('Pack', { list: numbered }),
+		p('Load', { list: numbered, children: [p('Check ropes', { list: bullet }), p('note under the item')] }),
+		p('plain', { children: [p('under plain')] }),
+		p('Sail', { list: numbered }),
+		p('Rest', { list: bullet }),
+		p('Again', { list: numbered }),
+		p('Task', { tags: [todo], children: [p('step')] }),
+	];
+	const table: Element = { kind: 'table', rows: [{ cells: [{ children: [p('Plan')] }] }, { cells: [{ children: lines }] }] };
+	assert.equal(await md(page([box([table])])), '| Plan |\n| --- |\n| 1. Pack<br>2. Load<br>&emsp;\u2022 Check ropes<br>&emsp;note under the item'
+		+ '<br>plain<br>under plain<br>3. Sail<br>\u2022 Rest<br>1. Again<br>\u2610 Task<br>&emsp;step |');
+});
+
+test('a line break inside a paragraph in a table cell starts a new line, and no bold crosses it; \\v and \\r alike (\u00a711.5 item 110)', async () => {
+	const broken = p('', { runs: [{ text: 'first\u000bsecond', bold: true }, { text: '\rthird' }] });
+	const table: Element = { kind: 'table', rows: [{ cells: [{ children: [p('Head')] }] }, { cells: [{ children: [broken] }] }] };
+	assert.equal(await md(page([box([table])])), '| Head |\n| --- |\n| **first**<br>**second**<br>third |');
+});
+
+test('outside a table, a vertical tab is a line break like \\r, not a character left in the text (\u00a711.5 item 110)', async () => {
+	assert.equal(await md(page([box([p('one\u000btwo')])])), 'one  \ntwo');
+	assert.equal(await md(page([box([p('three\u000bfour', { list: bullet })])])), '- three  \n\tfour');
+});
+
+test('every tag of a paragraph becomes a symbol, each symbol once; a shape without one becomes \u{1F3F7}\ufe0f and its name (\u00a711.5 item 110)', async () => {
+	const star: Tag = { checkable: false, completed: false, shape: 13, label: 'Important' };
+	const question: Tag = { checkable: false, completed: false, shape: 15, label: 'Question' };
+	const balloon: Tag = { checkable: false, completed: false, shape: 111, label: 'Ask later' };
+	const contact: Tag = { checkable: false, completed: false, shape: 18, label: 'Contact [desk]' };
+	const bare: Tag = { checkable: false, completed: false };
+	const todo: Tag = { checkable: true, completed: false };
+	const named = '\u{1F3F7}\ufe0f\u3014Contact \\[desk\\]\u3015';
+	assert.equal(await md(page([box([p('item', { list: bullet, tags: [star, question, contact] })])])), `- \u2b50 \u2753 ${named} item`);
+	// At the top, the first tag shown as a callout makes one; the others go before the text in it.
+	assert.equal(await md(page([box([p('note', { tags: [star, question, balloon] })])])), '> [!important] Important\n> \u2753 note');
+	// No tag shown as a callout: no callout, the names before the text; a tag without a name as the bare sign.
+	assert.equal(await md(page([box([p('call', { tags: [contact, bare] })])])), `${named} \u{1F3F7}\ufe0f call`);
+	assert.equal(await md(page([box([p('Title', { styleId: 'h2', tags: [contact] })])])), `## ${named} Title`);
+	const table: Element = { kind: 'table', rows: [{ cells: [{ children: [p('Head')] }] }, { cells: [{ children: [p('Ask', { tags: [todo, question, question, balloon, star] })] }] }] };
+	assert.equal(await md(page([box([table])])), '| Head |\n| --- |\n| \u2610 \u2753 \u2b50 Ask |');
+});
+
 test('the adapter keeps the alternative text of an image, and the text OneNote recognized in it, in the model', () => {
 	const adapted = new Adapter(zhHans).section(sectionJson('S', [pageJson('P', [outline([element([{ type: 'image', asset: asset('m.png'), fileName: 'm.png', alt: 'Title\n\nDescription', ocr: 'Gate 3', x: null, y: null, w: null }])])])]));
 	const first = adapted.pages[0].outlines[0].children[0] as Image | Outline;

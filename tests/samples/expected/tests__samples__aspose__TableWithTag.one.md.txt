@@ -18,5 +18,5 @@
 
 |  | ⭐ Star |  |
 | --- | --- | --- |
-|  | No tag No tag No tag ⭐ Start ❓ Rect-Star-Quest |  |
+|  | 1. No tag<br>&emsp;1. No tag<br>&emsp;2. No tag<br>&emsp;&emsp;1. ⭐ Start<br>&emsp;&emsp;2. ❓ Rect-Star-Quest |  |
 

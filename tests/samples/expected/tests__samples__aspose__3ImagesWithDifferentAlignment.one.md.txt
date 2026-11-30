@@ -20,16 +20,16 @@
 
 <!-- Box 1 of 3, position on page: left 1.3 cm, top 1.1 cm -->
 
-| ![](<_attachments/Untitled - image001.png>) Image in the outline with right alignment |
+| ![](<_attachments/Untitled - image001.png>)<br>Image in the outline with right alignment |
 | --- |
 
 <!-- Box 2 of 3, position on page: left 1.3 cm, top 5.7 cm -->
 
-| ![](<_attachments/Untitled - image001.png>) Image in the outline with center alignment |
+| ![](<_attachments/Untitled - image001.png>)<br>Image in the outline with center alignment |
 | --- |
 
 <!-- Box 3 of 3, position on page: left 1.3 cm, top 10.2 cm -->
 
-| ![](<_attachments/Untitled - image001.png>) Image in the outline with left alignment |
+| ![](<_attachments/Untitled - image001.png>)<br>Image in the outline with left alignment |
 | --- |
 

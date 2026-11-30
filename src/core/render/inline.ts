@@ -318,9 +318,38 @@ function mergeRuns(runs: TextRun[]): TextRun[] {
 	return merged;
 }
 
+/** OneNote's line breaks inside a paragraph: `\r`, `\n`, and `\v` (Shift+Enter; §11.5 item 110). */
+const LINE_BREAK = /\r\n?|\n|\v/;
+
+/** The paragraph has bold or italic written in Markdown, so its own asterisks are escaped (§11.5 item 87). */
+const escapesStars = (merged: TextRun[]) => merged.some(run => (run.bold || run.italic) && !run.math && !inHtml(run));
+
 export function renderRuns(runs: TextRun[], options: InlineOptions): string {
-	const merged = mergeRuns(runs);
-	const delimiters: Delimiters = { kinds: [], escapeStars: merged.some(run => (run.bold || run.italic) && !run.math && !inHtml(run)) };
+	// A vertical tab is a line break like `\r`, not a character to write (§11.5 item 110).
+	const merged = mergeRuns(runs.map(run => (run.text.includes('\v') ? { ...run, text: run.text.replace(/\v/g, '\n') } : run)));
+	return renderMerged(merged, options, escapesStars(merged));
+}
+
+/**
+ * A paragraph's text a line at a time, for a table cell, whose lines are joined with `<br>`
+ * (§11.5 item 110): each line is written on its own, so no bold or highlight crosses a break;
+ * whether the paragraph's own asterisks are escaped is still decided for the whole paragraph.
+ * Empty lines are left out.
+ */
+export function renderRunLines(runs: TextRun[], options: InlineOptions): string[] {
+	const lines: TextRun[][] = [[]];
+	for (const run of runs) {
+		run.text.split(LINE_BREAK).forEach((piece, index) => {
+			if (index > 0) lines.push([]);
+			lines[lines.length - 1].push({ ...run, text: piece });
+		});
+	}
+	const escapeStars = escapesStars(mergeRuns(runs));
+	return lines.map(line => renderMerged(mergeRuns(line), options, escapeStars)).filter(text => text !== '');
+}
+
+function renderMerged(merged: TextRun[], options: InlineOptions, escapeStars: boolean): string {
+	const delimiters: Delimiters = { kinds: [], escapeStars };
 	return placeDelimiters(renderLayers(merged, 0, options, delimiters), delimiters)
 		// Two different highlights (or two bold spans) side by side need a break to parse.
 		// Not from an escaped character (a typed `\*` beside a delimiter is no `**`).

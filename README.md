@@ -43,8 +43,8 @@ Which tool suits which situation:
 
 ## What Gets Converted
 
-- **Text**: bold, italic, underline, strikethrough, superscript and subscript, font colors, highlights (each with a dot in its original color, such as 🟡), as well as headings, numbered lists, tables, equations (as LaTeX) and web links. Whatever Markdown can express is written in Markdown, so the notes stay easy to edit; font colors, underline and superscript or subscript are written in HTML.
-- **OneNote tags**: tags with a check box, such as To Do, become task boxes, checked or not as they were. The star, question mark, exclamation mark and light bulb tags become callouts.
+- **Text**: bold, italic, underline, strikethrough, superscript and subscript, font colors, highlights (each with a dot in its original color, such as 🟡), as well as headings, numbered lists, tables, equations (as LaTeX) and web links. Whatever Markdown can express is written in Markdown, so the notes stay easy to edit; font colors, underline, superscript or subscript, and line breaks inside table cells are written in HTML.
+- **OneNote tags**: tags with a check box, such as To Do, become task boxes, checked or not as they were. The star, question mark, exclamation mark and light bulb tags become callouts, or symbols before the text in headings, lists and tables; any other tag is written as 🏷️ with its name.
 - **Links between pages**: they still work, and open the matching note in Obsidian.
 - **Pictures and attachments**: kept as the original files. Obsidian cannot show TIF, so TIF pictures become PNG with exactly the same image. Other formats Obsidian cannot show, such as EMF, are kept as files and linked from the page, with a note saying why.
 - **Printouts** (files inserted into OneNote as a printout): a printout of a PDF shows the original PDF. When a printout made in OneNote for Windows has no original file in the notebook (a Word document, for example), it is drawn page by page from the printout itself.
@@ -230,8 +230,8 @@ OneNote Ferry 在 Obsidian 里运行，把 OneNote 笔记本的每一页转换�
 
 ### 转换后得到什么
 
-- **文字**：粗体、斜体、下划线、删除线、上下标、字体颜色、高亮（开头用一个圆点标出原来的颜色，如 🟡），以及标题、带编号的列表、表格、公式（转为 LaTeX）和网页链接。能用 Markdown 写的都用 Markdown 写，方便以后接着编辑；字体颜色、下划线和上下标用 HTML 写。
-- **OneNote 的标记**：带复选框的标记（如“待办事项”）转为任务框，保留是否已勾选；星标、问号、感叹号、灯泡这几种标记转为标注框。
+- **文字**：粗体、斜体、下划线、删除线、上下标、字体颜色、高亮（开头用一个圆点标出原来的颜色，如 🟡），以及标题、带编号的列表、表格、公式（转为 LaTeX）和网页链接。能用 Markdown 写的都用 Markdown 写，方便以后接着编辑；字体颜色、下划线、上下标和表格格子里的换行用 HTML 写。
+- **OneNote 的标记**：带复选框的标记（如“待办事项”）转为任务框，保留是否已勾选；星标、问号、感叹号、灯泡这几种标记转为标注框，在标题、列表和表格里则是文字前的符号；其他标记写成 🏷️ 加标记名。
 - **页面之间的链接**：转换后仍然可以点击，打开 Obsidian 里对应的那篇笔记。
 - **图片和附件**：保留原文件。Obsidian 显示不了 TIF，所以 TIF 图片转成画面完全一样的 PNG；其他 Obsidian 显示不了的格式（如 EMF）保留原文件，以链接的形式放在页面里，并注明原因。
 - **打印页**（以打印输出的方式插入 OneNote 的文件）：PDF 的打印页直接显示原 PDF。Windows 版 OneNote 插入的打印页，如果笔记本里没有原文件（例如 Word 文档），就照打印页本身逐页画出来。
@@ -421,8 +421,8 @@ OneNote からノートを移す方法は、すでにいくつもあります。
 
 ### 変換される内容
 
-- **文字**：太字、斜体、下線、取り消し線、上付き・下付き、文字の色、ハイライト（先頭に元の色の丸印が付きます。例：🟡）、見出し、番号付きのリスト、表、数式（LaTeX に変換）、Web リンク。Markdown で書けるものはすべて Markdown で書くので、あとから編集しやすくなります。文字の色、下線、上付き・下付きは HTML で書きます。
-- **OneNote のタグ**：チェックボックスのあるタグ（「タスク」など）はタスクのチェックボックスになり、チェックの有無もそのままです。星、疑問符、感嘆符、電球のタグはコールアウトになります。
+- **文字**：太字、斜体、下線、取り消し線、上付き・下付き、文字の色、ハイライト（先頭に元の色の丸印が付きます。例：🟡）、見出し、番号付きのリスト、表、数式（LaTeX に変換）、Web リンク。Markdown で書けるものはすべて Markdown で書くので、あとから編集しやすくなります。文字の色、下線、上付き・下付き、表のセル内の改行は HTML で書きます。
+- **OneNote のタグ**：チェックボックスのあるタグ（「タスク」など）はタスクのチェックボックスになり、チェックの有無もそのままです。星、疑問符、感嘆符、電球のタグはコールアウトになり、見出し・リスト・表の中では文字の前の記号になります。そのほかのタグは 🏷️ とタグ名で書きます。
 - **ページ間のリンク**：変換後もクリックでき、Obsidian の対応するノートが開きます。
 - **画像と添付ファイル**：元のファイルのまま残します。Obsidian は TIF を表示できないため、TIF 画像は見た目がまったく同じ PNG に変換します。Obsidian で表示できないほかの形式（EMF など）は元のファイルを残し、ページからリンクして、その理由を添えます。
 - **印刷イメージ**（印刷イメージとして OneNote に挿入したファイル）：PDF の印刷イメージは元の PDF を表示します。Windows 版 OneNote で挿入した印刷イメージのうち、元のファイル（Word 文書など）がノートブックにないものは、印刷イメージ自体からページごとに描きます。
@@ -612,8 +612,8 @@ OneNote에서 노트를 옮기는 방법은 이미 여러 가지가 있습니다
 
 ### 변환되는 내용
 
-- **글자**: 굵게, 기울임, 밑줄, 취소선, 위 첨자와 아래 첨자, 글자 색, 하이라이트(앞에 원래 색의 동그라미가 붙습니다. 예: 🟡), 제목, 번호 매기기 목록, 표, 수식(LaTeX로 변환), 웹 링크. Markdown으로 쓸 수 있는 것은 모두 Markdown으로 써서 나중에 고치기 쉽습니다. 글자 색, 밑줄, 위 첨자와 아래 첨자는 HTML로 씁니다.
-- **OneNote 태그**: 확인란이 있는 태그(예: '할 일')는 할 일 확인란이 되고, 체크 여부도 그대로 남습니다. 별, 물음표, 느낌표, 전구 태그는 콜아웃이 됩니다.
+- **글자**: 굵게, 기울임, 밑줄, 취소선, 위 첨자와 아래 첨자, 글자 색, 하이라이트(앞에 원래 색의 동그라미가 붙습니다. 예: 🟡), 제목, 번호 매기기 목록, 표, 수식(LaTeX로 변환), 웹 링크. Markdown으로 쓸 수 있는 것은 모두 Markdown으로 써서 나중에 고치기 쉽습니다. 글자 색, 밑줄, 위 첨자와 아래 첨자, 표 칸 안의 줄 바꿈은 HTML로 씁니다.
+- **OneNote 태그**: 확인란이 있는 태그(예: '할 일')는 할 일 확인란이 되고, 체크 여부도 그대로 남습니다. 별, 물음표, 느낌표, 전구 태그는 콜아웃이 되고, 제목·목록·표 안에서는 글자 앞의 기호가 됩니다. 그 밖의 태그는 🏷️와 태그 이름으로 씁니다.
 - **페이지 간 링크**: 변환 후에도 클릭할 수 있고, Obsidian에서 해당 노트가 열립니다.
 - **그림과 첨부 파일**: 원본 파일 그대로 남깁니다. Obsidian은 TIF를 표시하지 못하므로, TIF 그림은 보이는 모습이 똑같은 PNG로 바꿉니다. Obsidian에서 표시할 수 없는 다른 형식(EMF 등)은 원본 파일을 남기고 페이지에서 링크하며, 그 이유를 적어 둡니다.
 - **인쇄물**(인쇄물로 OneNote에 넣은 파일): PDF 인쇄물은 원본 PDF를 보여 줍니다. Windows용 OneNote에서 넣은 인쇄물 중 원본 파일(Word 문서 등)이 전자 필기장에 없는 것은 인쇄물 자체에서 페이지마다 그립니다.

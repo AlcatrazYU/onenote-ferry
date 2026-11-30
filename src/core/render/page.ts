@@ -6,7 +6,7 @@
 import type { AssetData, Element, EmbeddedFile, Image, Ink, InkStroke, Page, Paragraph, Table, Tag } from '../model.ts';
 import { escapeInline, escapeLineStart } from '../markdown.ts';
 import type { Strings } from '../strings.ts';
-import { renderRuns } from './inline.ts';
+import { renderRunLines, renderRuns } from './inline.ts';
 import type { InlineOptions } from './inline.ts';
 import { strokesToSvg } from './ink-svg.ts';
 import type { DrawingParts, Underlay } from './ink-svg.ts';
@@ -180,11 +180,20 @@ interface Callout {
 	symbol: string;
 }
 
-/** Tags in a table cell, where neither a callout nor a task box fits: symbols before the text. */
-function cellTagPrefix(tags: Tag[] | undefined): string {
-	const task = tags?.find(tag => tag.checkable);
-	const callout = calloutFor(tags);
-	return (task ? (task.completed ? '\u2611 ' : '\u2610 ') : '') + (callout ? `${callout.symbol} ` : '');
+/**
+ * A paragraph's tags as symbols before its text (\u00a711.5 items 27 and 110): every tag but the task
+ * box, in order, each symbol once; a shape without a symbol as \ud83c\udff7\ufe0f and its name in \u3014\u3015.
+ */
+function tagSymbols(tags: Tag[] | undefined, options: InlineOptions): string[] {
+	const symbols: string[] = [];
+	for (const tag of tags ?? []) {
+		if (tag.checkable) continue;
+		const shown = tag.shape === undefined ? undefined : CALLOUT_SHAPES[tag.shape];
+		const name = tag.label ? renderRuns([{ text: tag.label }], options) : '';
+		const symbol = shown ? shown.symbol : name ? `\u{1F3F7}\ufe0f\u3014${name}\u3015` : '\u{1F3F7}\ufe0f';
+		if (!symbols.includes(symbol)) symbols.push(symbol);
+	}
+	return symbols;
 }
 
 function calloutFor(tags: Tag[] | undefined): Callout | undefined {
@@ -527,11 +536,12 @@ class PageWriter {
 			const indent = '\t'.repeat(this.depth);
 			const escaped = text.split('\n').map(escapeLineStart);
 			const callout = calloutFor(paragraph.tags);
-			// Only a plain paragraph at the top becomes a callout. Anywhere else (a heading, which must
-			// stay a heading for the outline and links; a list item or a paragraph inside one, which a
-			// callout would break) the tag becomes a symbol before the text.
+			// Only a plain paragraph at the top becomes a callout, by its first tag shown as one. Anywhere
+			// else (a heading, which must stay a heading for the outline and links; a list item or a
+			// paragraph inside one, which a callout would break) the tags become symbols before the text;
+			// so do the callout's other tags (§11.5 item 110).
 			const asCallout = callout !== undefined && !marker && !heading && this.depth === 0;
-			const symbol = callout && !asCallout ? `${callout.symbol} ` : '';
+			const symbol = tagSymbols(paragraph.tags, this.options).filter(one => !(asCallout && one === callout?.symbol)).map(one => `${one} `).join('');
 			const body = indent + (marker || heading) + symbol + escaped.join('  \n' + indent + (marker ? '\t' : ''));
 			if (callout && asCallout) this.pushCallout(callout, body);
 			else this.pushRaw(body, marker !== '');
@@ -568,8 +578,9 @@ class PageWriter {
 			const cells: string[] = [];
 			for (let index = 0; index < columns; index++) {
 				const children = row.cells[index]?.children ?? [];
-				const text = await this.renderCell(children, { row: r + 1, column: index + 1, folded, pictures: picturesIn(children), seen: 0 });
-				cells.push(text.replace(/\s+/g, ' ').replace(/\|/g, '\\|').trim());
+				const lines = await this.renderCell(children, { row: r + 1, column: index + 1, folded, pictures: picturesIn(children), seen: 0 });
+				// A line each, joined with <br>: a Markdown table cannot break a line otherwise (§11.5 item 110).
+				cells.push(lines.map(line => line.replace(/\s+/g, ' ').trim()).filter(line => line !== '').join('<br>').replace(/\|/g, '\\|'));
 			}
 			rendered.push(cells);
 		}
@@ -821,34 +832,46 @@ class PageWriter {
 	}
 
 	/**
-	 * A table cell's content, on one line. A picture with writing on it (§11.5 item 86) is drawn with
-	 * it when its place is sure; otherwise it stays as it is and its estimated copy goes into `cell`'s
-	 * list, written below the table.
+	 * A table cell's content, a line for each paragraph line, picture, file or drawing (§11.5 item 110),
+	 * in the order they come. List items keep a bullet or their number, counted as outside a table;
+	 * what is under a list item or a task is indented by `&emsp;` a level, as outside a table it is by
+	 * a tab. A picture with writing on it (§11.5 item 86) is drawn with it when its place is sure;
+	 * otherwise it stays as it is and its estimated copy goes into `cell`'s list, written below the table.
 	 */
-	private async renderCell(children: Element[], cell?: CellContext): Promise<string> {
-		const parts: string[] = [];
+	private async renderCell(children: Element[], cell?: CellContext, depth = 0): Promise<string[]> {
+		const lines: string[] = [];
+		const indent = '&emsp;'.repeat(depth);
+		const push = (line: string | undefined) => { if (line) lines.push(indent + line); };
+		// OneNote keeps counting numbered siblings across plain paragraphs between them; only a bulleted sibling starts the count again (as in writeElements).
+		let ordinal = 0;
 		for (const child of children) {
 			switch (child.kind) {
 				case 'paragraph': {
+					if (child.list) ordinal = child.list.ordered ? ordinal + 1 : 0;
 					if (child.missingFile !== undefined) this.options.onSkipped?.(child.missingFile, 'no-data');
-					const text = renderRuns(child.runs, this.options);
-					parts.push(text === '' ? '' : cellTagPrefix(child.tags) + text);
-					parts.push(await this.renderCell(child.children, cell));
+					const texts = renderRunLines(child.runs, this.options);
+					const task = child.tags?.find(tag => tag.checkable);
+					const marker = task ? (task.completed ? '☑ ' : '☐ ')
+						: child.list ? (child.list.ordered ? `${Math.max(1, ordinal)}. ` : '• ') : '';
+					const first = marker + tagSymbols(child.tags, this.options).map(one => `${one} `).join('');
+					texts.forEach((text, index) => push((index === 0 ? first : '') + text));
+					// What is under a list item or a task belongs to it and is indented under it.
+					lines.push(...await this.renderCell(child.children, cell, marker && texts.length ? depth + 1 : depth));
 					break;
 				}
 				case 'outline':
-					parts.push(await this.renderCell(child.children, cell));
+					lines.push(...await this.renderCell(child.children, cell, depth));
 					break;
 				case 'image': {
 					const number = cell ? ++cell.seen : 0;
 					if (!hasData(child.data)) {
 						this.options.onSkipped?.(describe(imageHint(child)), 'no-data');
-						parts.push(renderRuns([{ text: missingNotice(missingRunOf(child), this.options.strings), italic: true }], this.options));
+						push(renderRuns([{ text: missingNotice(missingRunOf(child), this.options.strings), italic: true }], this.options));
 						break;
 					}
 					const notes = this.annotations.get(child);
 					const drawn = notes && !isWholeDocument(child) ? await this.annotatedLink(child, notes) : undefined;
-					parts.push(drawn ?? await this.renderAsset(child.data, imageHint(child), ...this.pictureLabel(child)) ?? '');
+					push(drawn ?? await this.renderAsset(child.data, imageHint(child), ...this.pictureLabel(child)));
 					const folded = this.folded.get(child);
 					const underlay = folded && underlayOf(folded.picture);
 					const link = underlay && await this.drawingLink(folded.pieces, { underlays: [underlay] }, { role: 'ink' });
@@ -857,18 +880,18 @@ class PageWriter {
 				}
 				case 'embedded-file': {
 					const hint = fileHint(child);
-					parts.push(await this.renderAsset(child.data, hint, hint.role === 'file' ? hint.fileName : '', false) ?? '');
+					push(await this.renderAsset(child.data, hint, hint.role === 'file' ? hint.fileName : '', false));
 					break;
 				}
 				case 'ink':
-					parts.push(await this.drawingLink(this.visible(child.strokes.map(stroke => ({ stroke, ink: child })))) ?? '');
+					push(await this.drawingLink(this.visible(child.strokes.map(stroke => ({ stroke, ink: child })))));
 					break;
 				case 'table':
 					// Unreachable: a table inside a cell makes the whole table layout (see writeTable).
 					break;
 			}
 		}
-		return parts.filter(part => part !== '').join(' ');
+		return lines;
 	}
 }
 
