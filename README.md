@@ -8,6 +8,8 @@ Convert your OneNote notebooks into Markdown notes in Obsidian with highlights, 
 
 ☕ OneNote Ferry is free and will stay free. If it saves you time moving your notes, you can [buy me a coffee](https://ko-fi.com/alcatrazyu).
 
+💬 Tried it? Tell me how it went in [this discussion](https://github.com/AlcatrazYU/onenote-ferry/discussions/1). Good or bad, a line or two is plenty.
+
 OneNote Ferry runs inside Obsidian and turns every page of a OneNote notebook into a Markdown note in your Obsidian vault. A notebook can come straight from your OneDrive, from its folder downloaded from the OneDrive website, or from a OneNote for Windows export. The conversion happens on your computer and does not need OneNote for Windows, so it works on a Mac as well.
 
 ![A OneNote page and the same page imported into Obsidian](docs/assets/before-after.png)
@@ -167,7 +169,9 @@ Less common cases are listed in [docs/requirements.md](docs/requirements.md) (in
 
 ## Feedback
 
-Everyone's OneNote notebooks are different, and OneNote Ferry keeps improving as it meets new ones. If a page does not convert as you expect, or something is missing, please [open an issue](https://github.com/AlcatrazYU/onenote-ferry/issues). The conversion report, a description of the page, or a small notebook made for the purpose helps most; please do not attach private notes. Suggestions are welcome too.
+How did OneNote Ferry work for you? Good or bad, tell me in [this discussion](https://github.com/AlcatrazYU/onenote-ferry/discussions/1); a line or two is plenty, and ideas are welcome there too.
+
+Everyone's OneNote notebooks are different, and OneNote Ferry keeps improving as it meets new ones. If a page does not convert as you expect, or something is missing, please [open an issue](https://github.com/AlcatrazYU/onenote-ferry/issues). The conversion report, a description of the page, or a small notebook made for the purpose helps most; please do not attach private notes.
 
 ## Languages
 
@@ -355,7 +359,9 @@ OneNote Ferry 是独立项目，并非由微软制作或认可。OneNote 和 One
 
 ### 反馈
 
-每个人的 OneNote 笔记都各不相同，OneNote Ferry 也会在遇到新情况时不断改进。如果某一页转换得和你预期的不一样，或者有内容缺失，欢迎[在 GitHub 上提出问题](https://github.com/AlcatrazYU/onenote-ferry/issues)。附上转换报告、对那一页的描述，或为此专门做的一个小笔记本，最有帮助；请不要附上私人笔记。也欢迎提出意见和建议。
+用得怎么样？好的坏的都欢迎在[这个讨论帖](https://github.com/AlcatrazYU/onenote-ferry/discussions/1)里说说，一两句就够，想要的功能也可以写在那里。
+
+每个人的 OneNote 笔记都各不相同，OneNote Ferry 也会在遇到新情况时不断改进。如果某一页转换得和你预期的不一样，或者有内容缺失，欢迎[在 GitHub 上提出问题](https://github.com/AlcatrazYU/onenote-ferry/issues)。附上转换报告、对那一页的描述，或为此专门做的一个小笔记本，最有帮助；请不要附上私人笔记。
 
 ### 请我喝杯咖啡
 
@@ -547,7 +553,9 @@ OneNote Ferry が OneNote と異なる扱いをするところ、またはまだ
 
 ### フィードバック
 
-OneNote のノートブックは人によって大きく異なり、OneNote Ferry も新しいケースに出会うたびに改善を続けています。ページが期待どおりに変換されない場合や、内容が欠けている場合は、[GitHub で issue を作成](https://github.com/AlcatrazYU/onenote-ferry/issues)してください。変換レポート、そのページの説明、またはそのために作った小さなノートブックがあると特に助かります。私的なノートは添付しないでください。ご意見やご提案も歓迎します。
+使ってみてどうでしたか。良かった点も悪かった点も、[こちらのディスカッション](https://github.com/AlcatrazYU/onenote-ferry/discussions/1)で一言二言聞かせてください。ほしい機能もそちらで歓迎します。
+
+OneNote のノートブックは人によって大きく異なり、OneNote Ferry も新しいケースに出会うたびに改善を続けています。ページが期待どおりに変換されない場合や、内容が欠けている場合は、[GitHub で issue を作成](https://github.com/AlcatrazYU/onenote-ferry/issues)してください。変換レポート、そのページの説明、またはそのために作った小さなノートブックがあると特に助かります。私的なノートは添付しないでください。
 
 ### サポート
 
@@ -739,7 +747,9 @@ OneNote Ferry가 OneNote와 다르게 처리하거나 아직 지원하지 않는
 
 ### 피드백
 
-OneNote 전자 필기장은 사람마다 크게 다르며, OneNote Ferry도 새로운 경우를 만날 때마다 계속 개선하고 있습니다. 페이지가 기대한 대로 변환되지 않거나 내용이 빠졌다면 [GitHub에 이슈를 올려](https://github.com/AlcatrazYU/onenote-ferry/issues) 주세요. 변환 보고서, 그 페이지에 대한 설명, 또는 이를 위해 따로 만든 작은 전자 필기장이 있으면 가장 도움이 됩니다. 개인 노트는 첨부하지 마세요. 의견과 제안도 환영합니다.
+써 보니 어떠셨나요? 좋았던 점도 아쉬웠던 점도 [이 토론](https://github.com/AlcatrazYU/onenote-ferry/discussions/1)에 한두 줄 남겨 주세요. 바라는 기능도 그곳에 적어 주시면 됩니다.
+
+OneNote 전자 필기장은 사람마다 크게 다르며, OneNote Ferry도 새로운 경우를 만날 때마다 계속 개선하고 있습니다. 페이지가 기대한 대로 변환되지 않거나 내용이 빠졌다면 [GitHub에 이슈를 올려](https://github.com/AlcatrazYU/onenote-ferry/issues) 주세요. 변환 보고서, 그 페이지에 대한 설명, 또는 이를 위해 따로 만든 작은 전자 필기장이 있으면 가장 도움이 됩니다. 개인 노트는 첨부하지 마세요.
 
 ### 후원
 
