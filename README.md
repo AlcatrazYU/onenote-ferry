@@ -4,13 +4,13 @@ English | [中文](#中文) | [日本語](#日本語) | [한국어](#한국어)
 
 Convert your OneNote notebooks into Markdown notes in Obsidian with highlights, links, handwriting and original attachments intact, and keep them up to date as you go on using OneNote.
 
+OneNote Ferry runs inside Obsidian and turns every page of a OneNote notebook into a Markdown note in your Obsidian vault. A notebook can come straight from your OneDrive, from its folder downloaded from the OneDrive website, or from a OneNote for Windows export. The conversion happens on your computer and does not need OneNote for Windows, so it works on a Mac as well.
+
 [![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/alcatrazyu)
 
 ☕ OneNote Ferry is free and will stay free. If it saves you time moving your notes, you can [buy me a coffee](https://ko-fi.com/alcatrazyu).
 
 💬 Tried it? Tell me how it went in [this discussion](https://github.com/AlcatrazYU/onenote-ferry/discussions/1). Good or bad, a line or two is plenty.
-
-OneNote Ferry runs inside Obsidian and turns every page of a OneNote notebook into a Markdown note in your Obsidian vault. A notebook can come straight from your OneDrive, from its folder downloaded from the OneDrive website, or from a OneNote for Windows export. The conversion happens on your computer and does not need OneNote for Windows, so it works on a Mac as well.
 
 ![A OneNote page and the same page imported into Obsidian](docs/assets/before-after.png)
 
